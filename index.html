@@ -1,0 +1,154 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ULTRON AI</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#050914;color:#eaf5ff;
+ font-family:Arial,sans-serif;min-height:100vh;
+ display:flex;align-items:center;justify-content:center;
+}
+.app{width:100%;max-width:1100px;padding:25px;text-align:center}
+h1{letter-spacing:9px;color:#55dfff;font-size:42px}
+.sub{color:#829db7;letter-spacing:3px}
+.orb{
+ width:170px;height:170px;border-radius:50%;
+ margin:35px auto;
+ background:radial-gradient(circle,#a8f5ff,#1686ff 40%,#081b43 70%);
+ box-shadow:0 0 35px #168cff,0 0 90px #0752bd;
+ animation:pulse 2.5s infinite alternate;
+}
+@keyframes pulse{
+ from{transform:scale(.95);box-shadow:0 0 30px #168cff}
+ to{transform:scale(1.06);box-shadow:0 0 65px #168cff}
+}
+.status{color:#50e4ff;margin:20px}
+.reply{
+ min-height:75px;background:#101d30;
+ border:1px solid #23466c;border-radius:15px;
+ padding:20px;margin:20px auto;max-width:750px;
+ font-size:20px;line-height:1.5;
+}
+.controls{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+input{
+ width:65%;max-width:500px;min-width:200px;
+ padding:16px;border-radius:12px;
+ background:#111e30;border:1px solid #32618c;
+ color:white;font-size:17px;
+}
+button{
+ padding:15px 22px;border:0;border-radius:12px;
+ background:#087eea;color:white;font-size:16px;
+ cursor:pointer;
+}
+button:focus,input:focus{
+ outline:3px solid #7ceaff;
+}
+button.secondary{background:#243b59}
+.footer{color:#617d9c;margin-top:35px;font-size:12px}
+</style>
+</head>
+<body>
+<main class="app">
+ <h1>ULTRON</h1>
+ <div class="sub">ARTIFICIAL INTELLIGENCE SYSTEM</div>
+ <div class="orb"></div>
+ <div class="status" id="status">SYSTEM ONLINE</div>
+ <div class="reply" id="reply">
+  Hello. I am ULTRON. How can I help you?
+ </div>
+ <div class="controls">
+  <input id="command" placeholder="Talk or type a command..." />
+  <button id="send">SEND</button>
+  <button id="mic" class="secondary">🎙 SPEAK</button>
+ </div>
+ <div class="footer">ULTRON AI • VERSION 1.0</div>
+</main>
+<script>
+const reply=document.getElementById("reply");
+const status=document.getElementById("status");
+const input=document.getElementById("command");
+
+function speak(text){
+ if(!("speechSynthesis" in window))return;
+ speechSynthesis.cancel();
+ const msg=new SpeechSynthesisUtterance(text);
+ msg.rate=0.92;
+ msg.pitch=0.8;
+ speechSynthesis.speak(msg);
+}
+
+function respond(text){
+ const q=text.toLowerCase().trim();
+ if(!q)return;
+
+ status.textContent="PROCESSING COMMAND...";
+ let answer="I am ready. My AI brain will be connected in the next update.";
+
+ if(q.includes("hello")||q.includes("hi"))
+  answer="Hello! ULTRON systems are online.";
+
+ else if(q.includes("time"))
+  answer="The current time is "+new Date().toLocaleTimeString();
+
+ else if(q.includes("youtube")||q.includes("search")){
+  const term=q.replace(/search|youtube|for|on/g,"").trim();
+  if(term){
+   answer="Searching YouTube for "+term;
+   reply.textContent=answer;
+   status.textContent="OPENING YOUTUBE...";
+   setTimeout(()=>{
+    location.href="https://www.youtube.com/results?search_query="+encodeURIComponent(term);
+   },800);
+   return;
+  }
+  answer="What would you like to search?";
+ }
+
+ else if(q.includes("who are you"))
+  answer="I am ULTRON, your personal television assistant.";
+
+ else if(q.includes("thank"))
+  answer="You're welcome. Always ready to assist.";
+
+ reply.textContent=answer;
+ status.textContent="SYSTEM ONLINE";
+ speak(answer);
+}
+
+document.getElementById("send").onclick=()=>{
+ respond(input.value);
+ input.value="";
+};
+
+input.addEventListener("keydown",e=>{
+ if(e.key==="Enter")document.getElementById("send").click();
+});
+
+document.getElementById("mic").onclick=()=>{
+ const Recognition=window.SpeechRecognition||
+                    window.webkitSpeechRecognition;
+ if(!Recognition){
+  status.textContent="VOICE INPUT NOT SUPPORTED IN THIS BROWSER";
+  reply.textContent="Please use the text input for now.";
+  return;
+ }
+ const recognition=new Recognition();
+ recognition.lang="en-US";
+ recognition.onstart=()=>status.textContent="LISTENING...";
+ recognition.onresult=e=>{
+  input.value=e.results[0][0].transcript;
+  respond(input.value);
+ };
+ recognition.onerror=()=>status.textContent="VOICE INPUT UNAVAILABLE";
+ recognition.onend=()=>status.textContent="SYSTEM ONLINE";
+ recognition.start();
+};
+
+</script>
+</body>
+</html>
